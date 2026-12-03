@@ -1,0 +1,9 @@
+# Managed by iceslab (py/etc/xdg/kdeglobals): system-wide KDE defaults.
+# Anything a user changes goes in their own ~/.config, which the guest reset
+# wipes, so every guest session starts from these values.
+#
+# Dark theme via the global theme rather than ColorScheme: at login Plasma
+# writes the theme's defaults (BreezeDark colors, dark icons) to
+# ~/.config/kdedefaults, which ranks above this file.
+[KDE]
+LookAndFeelPackage=org.fedoraproject.fedoradark.desktop

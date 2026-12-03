@@ -1,0 +1,16 @@
+# Managed by iceslab (py/etc/xdg/powerdevilrc): system-wide KDE power defaults.
+# Log out after 20 minutes without keyboard or mouse input during a session.
+# Only input counts: background jobs (bookmark refresh, updates) and playing
+# video don't keep a session open. Logging out resets the guest home; the
+# station then powers off (installing updates) after 20 more minutes at the
+# login screen, which iceslab-idle.timer handles because KDE isn't running there.
+[AC][SuspendAndShutdown]
+# 0 = do nothing. Stock Plasma may sleep when idle, which would come before
+# the logout and leave the station suspended in a session.
+AutoSuspendAction=0
+
+[AC][RunScript]
+# Runs inside the session as the logged-in user. Terminating our own sessions
+# needs no password; it ends the session like a logout without save prompts.
+IdleTimeoutCommand=/usr/bin/sh -c "loginctl terminate-user $(id -un)"
+RunScriptIdleTimeoutSec=1200

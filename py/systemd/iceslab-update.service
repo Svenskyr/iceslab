@@ -1,0 +1,12 @@
+[Unit]
+Description=iceslab: pull latest repo state and apply bookmarks
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/iceslab/py/iceslab.py update
+TimeoutStartSec=5min
+# Stay out of the way of whoever is using the station
+Nice=19
+IOSchedulingClass=idle

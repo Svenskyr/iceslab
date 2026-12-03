@@ -1,0 +1,27 @@
+[Unit]
+Description=iceslab guest session setup and reset
+After=user@1001.service
+BindsTo=user@1001.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=guest
+
+# Environment required for GUI/audio tools in the guest session
+Environment=XDG_RUNTIME_DIR=/run/user/1001
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1001/bus
+Environment=HOME=/home/guest
+
+# Session setup. The "-" prefix keeps a failing tweak from failing the unit,
+# which would otherwise skip the reset below.
+ExecStart=-/usr/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ 1
+# Theme and mouse settings are system-wide defaults in py/etc/xdg.
+
+# Reset the guest home when the session ends ("+" runs these as root)
+ExecStop=+/usr/bin/rsync -a --delete /var/lib/iceslab/guest-template/ /home/guest/
+ExecStop=+/usr/bin/chown -R guest:guest /home/guest
+ExecStop=+/usr/sbin/restorecon -R /home/guest
+
+[Install]
+WantedBy=user@1001.service
