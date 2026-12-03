@@ -1,0 +1,11 @@
+[Unit]
+Description=Run iceslab update at boot and every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+# Spread the lab's stations out instead of all hitting GitHub at once
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

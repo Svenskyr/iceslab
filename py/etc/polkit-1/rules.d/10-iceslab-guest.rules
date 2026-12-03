@@ -1,0 +1,56 @@
+// Managed by iceslab (py/etc/polkit-1/rules.d/10-iceslab-guest.rules).
+//
+// The guest home is reset after every session, but polkit lets any logged-in
+// user make a few system-wide changes without a password, and those outlive
+// the session. Refuse them for the guest. Everything else (power off, USB
+// drives, joining Wi-Fi, audio) is unchanged.
+//
+// To find more: pkaction --verbose, and look for "implicit active: yes".
+
+var iceslabDenied = [
+    // Keeps the guest's user services running after logout, which stops the
+    // home reset from ever running.
+    "org.freedesktop.login1.set-self-linger",
+    // Turning networking off persists across reboots; the station would stop
+    // getting bookmarks and updates.
+    "org.freedesktop.NetworkManager.enable-disable-network",
+    "org.freedesktop.NetworkManager.enable-disable-wifi",
+    "org.freedesktop.NetworkManager.enable-disable-wwan",
+    "org.freedesktop.NetworkManager.enable-disable-connectivity-check",
+    // Persistent power profile.
+    "net.hadess.PowerProfiles.switch-profile",
+    "org.freedesktop.UPower.PowerProfiles.switch-profile",
+    "com.redhat.tuned.switch_profile",
+    "com.redhat.tuned.auto_profile",
+    // Name and picture shown on the login screen.
+    "org.freedesktop.accounts.change-own-user-data",
+    // Next boot into firmware setup or another boot entry.
+    "org.freedesktop.login1.set-reboot-parameter",
+    "org.freedesktop.login1.set-reboot-to-firmware-setup",
+    "org.freedesktop.login1.set-reboot-to-boot-loader-menu",
+    "org.freedesktop.login1.set-reboot-to-boot-loader-entry",
+];
+
+// Software and firmware: updates are installed by iceslab at idle power-off,
+// never under a session (an upgraded Firefox stops opening pages).
+var iceslabDeniedPrefixes = [
+    "org.freedesktop.packagekit.",
+    "org.freedesktop.Flatpak.",
+    "org.freedesktop.fwupd.",
+    "org.freedesktop.sysupdate1.",
+];
+
+polkit.addRule(function(action, subject) {
+    if (subject.user != "guest") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (iceslabDenied.indexOf(action.id) >= 0) {
+        return polkit.Result.NO;
+    }
+    for (var i = 0; i < iceslabDeniedPrefixes.length; i++) {
+        if (action.id.indexOf(iceslabDeniedPrefixes[i]) == 0) {
+            return polkit.Result.NO;
+        }
+    }
+    return polkit.Result.NOT_HANDLED;
+});

@@ -1,0 +1,11 @@
+[Unit]
+Description=iceslab: power off after 20 minutes at the login screen, installing updates first
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/iceslab/py/iceslab.py idle
+# Downloading updates on a slow network can take a while
+TimeoutStartSec=90min
+Nice=19
+IOSchedulingClass=idle

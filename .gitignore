@@ -1,3 +1,4 @@
 /test
 .manifest_etag
 manifest.yaml
+__pycache__/
